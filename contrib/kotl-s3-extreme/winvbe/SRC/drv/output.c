@@ -29,6 +29,7 @@ static void plot_pix(PLOT *p, SHORT x, SHORT y, DWORD phys)
     BYTE px[4], pd[4];
     SURF *s = p->s;
     if (x < p->cl || x >= p->cr || y < p->ct || y >= p->cb) return;
+    if (s->screen && kotl_solid(pix_of(phys),x,y,1,1,p->rop3)) return;
     if (s->mono) px[0] = mono_of(phys); else pix_put(px, pix_of(phys), s->Bpp);
     if (p->needD) {
         row_read(s, y, x, 1, pd);
@@ -66,6 +67,9 @@ static void draw_line(PLOT *p, SHORT x0, SHORT y0, SHORT x1, SHORT y1, LPPPEN pe
     WORD style = pen->style;
     DWORD fg = pen->color, bg = dm ? dm->bkColor : 0;
     BYTE opaque = dm && dm->bkMode == OPAQUE;
+    GRECT clip;
+    clip.left=p->cl;clip.top=p->ct;clip.right=p->cr;clip.bottom=p->cb;
+    if (p->s->screen && kotl_line(x0,y0,x1,y1,pen,dm,&clip,stylepos)) return;
     if (dx < 0) { dx = -dx; sx = -1; }
     if (dy < 0) { dy = -dy; sy = -1; }
     if (style == PS_SOLID && dy == 0 && dx > 0) {
@@ -112,6 +116,7 @@ static void fill_span(PLOT *p, SHORT x0, SHORT x1, SHORT y, LPPBRUSH br, LPDRAWM
         /* transparent hatch: draw only the hatch lines */
         BYTE m = br->mask[y & 7];
         SHORT x;
+        if (s->screen && kotl_pattern(x0,y,x1-x0,1,p->rop3,br,dm,1)) return;
         for (x = x0; x < x1; x++)
             if (m & (0x80 >> (x & 7)))
                 plot_pix(p, x, y, br->fg);

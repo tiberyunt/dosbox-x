@@ -30,8 +30,8 @@ for v in 30:w3:VGA30.DRV 31:w3:VGA31.DRV 9x:w9:-; do
   # version resource (Windows 3.1 and later show it: DXDIAG, file properties)
   [ $n = 30 ] || cat >> obj/res$n/winvbe.rc <<'VEOF'
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 0,2,0,0
+PRODUCTVERSION 0,2,0,0
 FILEFLAGSMASK 0x3F
 FILEFLAGS 0
 FILEOS 0x1
@@ -44,12 +44,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Kotl / WINVBE\0"
             VALUE "FileDescription", "Kotl S3 Extreme accelerated display driver\0"
-            VALUE "FileVersion", "0.1\0"
+            VALUE "FileVersion", "0.2\0"
             VALUE "InternalName", "DISPLAY\0"
             VALUE "LegalCopyright", "GNU General Public License v3\0"
             VALUE "OriginalFilename", "KOTLS3.DRV\0"
             VALUE "ProductName", "Kotl S3 Extreme\0"
-            VALUE "ProductVersion", "0.1\0"
+            VALUE "ProductVersion", "0.2\0"
         END
     END
     BLOCK "VarFileInfo"

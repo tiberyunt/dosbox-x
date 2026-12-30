@@ -1,0 +1,13 @@
+Kotl 0.2 validation
+Host raster test: PASS, AddressSanitizer + UndefinedBehaviorSanitizer.
+256 ROP3s at 8/15/16/24/32 bpp; masks, patterns, overlap directions,
+clipped/styled all-octant lines and malformed uploads.
+Drawable viewport tests: PASS (Retina, resize, fullscreen, aspect fit).
+Win3.11 enhanced-mode GDI integration: PASS at 1920x1080x24 and x32.
+Hardware/software reference captures: identical, 1,327,104 bytes each.
+SHA256 a481fbbf044cc1b753fcd6a11c543583dca341a3ae652789e8d24740eca19f59
+Each hardware run: fills=254 blits=14 lines=88 mono=231 uploads=192
+patterns=217 raster_ops=779. Software-reference counters all zero.
+Live macOS Retina window/fullscreen: PASS, four coloured borders at edges.
+Guest GetDeviceCaps: 1920x1080x32, client 1920x1080.
+OpenGL fullscreen drawable 5120x2880; viewport 0,0 5120x2880.

@@ -227,6 +227,9 @@ static DWORD do_text(LPVOID lpDev, SHORT x, SHORT y, LPGRECT clip, LPSTR str, SH
                 }
                 if (any) {
                     WORD k;
+                    if (s.screen && kotl_mono_row(sx0,r,len,bufS,fgpix,0,1,0xCC,NULL,NULL)) {
+                        sx0=sx1;continue;
+                    }
                     row_read(&s, r, sx0, len, bufD);
                     for (k = 0; k < len; k++)
                         if (bufS[k]) pix_put(bufD + k * Bpp, fgpix, Bpp);

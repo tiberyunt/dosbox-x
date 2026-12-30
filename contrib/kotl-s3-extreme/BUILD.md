@@ -99,3 +99,16 @@ then exits Windows. It must not be used in a session with unsaved work.
 File format references:
 - https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/86334
 - https://legacyupdate.net/kb/article/66504/inf-group-file-format-for-windows-program-manager-version-3.0
+
+## Expanded raster and display tests
+
+Compile `tests/raster_test.cpp` and `tests/viewport_test.cpp` with Clang C++11
+or newer, `-Iinclude -fsanitize=address,undefined`, from the DOSBox-X root.
+Run both executables. `tests/acceltest.c` is a Win16 large-model test (Open
+Watcom, Windows 3.x, `-zW`); use the DOS-compatible name ACCTEST.EXE. Run as
+shell in an isolated Windows copy at Depth=24 and Depth=32, each with
+KotlAccel=1 then 0. It writes ACCEL.TXT and a 768x576 24-bit ACCEL.BIN capture
+and exits Windows. Compare the complete captures, not just counters.
+`tests/displaycheck.c` is an interactive Win16 native-resolution border and
+fine-line checker. Close the emulator after testing. Neither test belongs in
+a working Windows session with unsaved files. See tests/VALIDATION-0.2.txt.

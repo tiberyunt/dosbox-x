@@ -743,8 +743,15 @@ extern BYTE static_pal[20*4];
 
 #endif
 
-/* Kotl S3 Extreme host-assisted 2D extension (ABI 1.0). */
+/* Kotl S3 Extreme host-assisted 2D extension (ABI 1.1). */
 extern BYTE kotl_active;
 void kotl_probe(void);
 int kotl_fill(DWORD pixel, SHORT x, SHORT y, SHORT w, SHORT h);
 int kotl_copy(SHORT sx, SHORT sy, SHORT dx, SHORT dy, SHORT w, SHORT h);
+
+int kotl_solid(DWORD pixel,SHORT x,SHORT y,SHORT w,SHORT h,BYTE rop);
+int kotl_pattern(SHORT x,SHORT y,SHORT w,SHORT h,BYTE rop,LPPBRUSH br,LPDRAWMODE dm,BYTE transparent);
+int kotl_blt(SHORT sx,SHORT sy,SHORT dx,SHORT dy,SHORT w,SHORT h,BYTE rop,LPPBRUSH br,LPDRAWMODE dm);
+int kotl_line(SHORT x,SHORT y,SHORT ex,SHORT ey,LPPPEN pen,LPDRAWMODE dm,LPGRECT clip,WORD *phase);
+int kotl_upload_row(SHORT x,SHORT y,WORD n,const BYTE *data,BYTE rop,LPPBRUSH br,LPDRAWMODE dm);
+int kotl_mono_row(SHORT x,SHORT y,WORD n,const BYTE *bits,DWORD fg,DWORD bg,BYTE transparent,BYTE rop,LPPBRUSH br,LPDRAWMODE dm);

@@ -108,8 +108,8 @@ void solid_rect(SURF *d, SHORT x, SHORT y, SHORT w, SHORT h, DWORD phys, BYTE ro
     DWORD pix = d->mono ? (DWORD)mono_of(phys) : pix_of(phys);
     BYTE Bpp = d->Bpp;
     if (w <= 0 || h <= 0) return;
+    if (d->screen && kotl_solid(pix,x,y,w,h,rop3)) return;
     if (rop3 == 0xF0 && d->screen) {
-        if (kotl_fill(pix, x, y, w, h)) return;
         if (g.svga && (DWORD)w * h >= 2048 && svga_fill(pix, x, y, w, h)) return;
         for (r = 0; r < (WORD)h; r++)
             scr_fill(y + r, x, w, pix);
@@ -155,6 +155,8 @@ void fill_rect(SURF *d, SHORT x, SHORT y, SHORT w, SHORT h, BYTE rop3, LPPBRUSH 
     if (w <= 0 || h <= 0) return;
     needP = ROP_NEEDS_P(rop3) ? 1 : 0;
     needD = ROP_NEEDS_D(rop3) ? 1 : 0;
+    if (d->screen && (!needP || !br || br->style!=BS_HOLLOW) &&
+        kotl_pattern(x,y,w,h,rop3,br,dm,0)) return;
     if (!needP || (br && (br->flags & PBF_SOLID) && !(br->flags & PBF_MONOPAT))) {
         DWORD c = 0;
         if (br && needP) c = d->mono ? (br->mono[0] ? phys_white() : 0) : br->fg;
@@ -261,7 +263,7 @@ WORD EXPORT BitBlt(LPVOID lpDst, SHORT dx, SHORT dy, LPVOID lpSrc, SHORT sx, SHO
     same = (d.screen && s.screen) ||
            (!d.screen && !s.screen && d.sel == s.sel && d.off == s.off);
     /* Kotl: synchronous, overlap-safe screen-to-screen SRCCOPY. */
-    if (d.screen && s.screen && rop3 == 0xCC && kotl_copy(sx, sy, dx, dy, w, h)) goto done;
+    if (d.screen && s.screen && kotl_blt(sx,sy,dx,dy,w,h,rop3,br,dm)) goto done;
     /* VMware SVGA II: screen to screen copy by the host */
     if (d.screen && s.screen && rop3 == 0xCC && g.svga && svga_copy(sx, sy, dx, dy, w, h)) goto done;
     rstart = 0; rend = h; rstep = 1;
@@ -279,6 +281,18 @@ WORD EXPORT BitBlt(LPVOID lpDst, SHORT dx, SHORT dy, LPVOID lpSrc, SHORT sx, SHO
                 WORD c = left > CHUNKPX ? CHUNKPX : left;
                 SHORT xo;
                 if (rtl) { off -= c; xo = off; } else { xo = off; off += c; }
+                if (d.screen && kotl_active) {
+                    if (s.mono) {
+                        row_read(&s,sy+r,sx+xo,c,bufS);
+                        if (kotl_mono_row(dx+xo,dy+r,c,bufS,
+                              pix_of(dm?dm->bkColor:phys_white()),pix_of(dm?dm->TextColor:0),0,rop3,br,dm)) {
+                            left-=c;continue;
+                        }
+                    } else {
+                        load_src(&s,&d,sy+r,sx+xo,c,dm);
+                        if (kotl_upload_row(dx+xo,dy+r,c,bufS,rop3,br,dm)) {left-=c;continue;}
+                    }
+                }
                 if (simple) {
                     row_read(&s, sy + r, sx + xo, c, bufD);
                 } else {

@@ -24,6 +24,7 @@ extern "C" {
 
 #include "sdlmain.h"
 #include "render.h"
+#include "drawable_viewport.h"
 
 using namespace std;
 
@@ -610,6 +611,43 @@ static void OPENGL_RestoreContext(void)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 
+// SDL window dimensions are points on Retina displays; glViewport requires
+// drawable pixels. Refresh every frame because fullscreen backing dimensions
+// can change asynchronously after SDL's resize event.
+static void OpenGL_UpdateDrawableViewport()
+{
+    if (!sdl.surface) return;
+    int dw=sdl.surface->w,dh=sdl.surface->h;
+    int lw=dw,lh=dh;
+#if defined(C_SDL2)
+    if (sdl.window) {
+        SDL_GetWindowSize(sdl.window,&lw,&lh);
+        SDL_GL_GetDrawableSize(sdl.window,&dw,&dh);
+    }
+#endif
+    // A window surface can already be in backing pixels. Never use its
+    // dimensions as the coordinate space of the display-list vertices.
+    auto vp=sdl_opengl.kind==GLPerfect ?
+        drawable_viewport(lw,lh,dw,dh,sdl.clip.w,sdl.clip.h,false) :
+        fitted_drawable_viewport(dw,dh,sdl.clip.w,sdl.clip.h,render.aspect);
+    glViewport(vp.x,vp.y,vp.w,vp.h);
+    if (sdl_opengl.program_object) {
+        glUniform2f(sdl_opengl.ruby.output_size,float(vp.w),float(vp.h));
+    } else {
+        glMatrixMode(GL_PROJECTION);glLoadIdentity();
+        glOrtho(0,1,1,0,-1,1);
+        glMatrixMode(GL_MODELVIEW);glLoadIdentity();
+        glMatrixMode(GL_TEXTURE);glLoadIdentity();
+        glMatrixMode(GL_MODELVIEW);
+    }
+    static int old_w=0,old_h=0,old_vw=0,old_vh=0;
+    if (dw!=old_w || dh!=old_h || vp.w!=old_vw || vp.h!=old_vh) {
+        LOG_MSG("OpenGL points %dx%d drawable %dx%d, guest %ux%u, viewport %d,%d %dx%d",
+                lw,lh,dw,dh,unsigned(sdl.draw.width),unsigned(sdl.draw.height),vp.x,vp.y,vp.w,vp.h);
+        old_w=dw;old_h=dh;old_vw=vp.w;old_vh=vp.h;
+    }
+}
+
 Bitu OUTPUT_OPENGL_SetSize()
 {
     Bitu retFlags = 0;
@@ -656,6 +694,7 @@ Bitu OUTPUT_OPENGL_SetSize()
     }
 
     OPENGL_RestoreContext();
+    OpenGL_UpdateDrawableViewport();
     glFinish();
     glFlush();
 
@@ -813,10 +852,7 @@ Bitu OUTPUT_OPENGL_SetSize()
     }
 #endif
 
-    if (sdl_opengl.use_shader)
-        glViewport((sdl.surface->w-sdl.clip.w)/2,(sdl.surface->h-sdl.clip.h)/2,sdl.clip.w,sdl.clip.h);
-    else
-        glViewport(0, 0, sdl.surface->w, sdl.surface->h);
+    OpenGL_UpdateDrawableViewport();
     if (sdl_opengl.texture > 0) glDeleteTextures(1, &sdl_opengl.texture);
     glGenTextures(1, &sdl_opengl.texture);
     glBindTexture(GL_TEXTURE_2D, sdl_opengl.texture);
@@ -875,7 +911,7 @@ Bitu OUTPUT_OPENGL_SetSize()
 
         glMatrixMode(GL_TEXTURE);
         glLoadIdentity();
-        glScaled(1.0 / texsize, 1.0 / texsize, 1.0);
+        // Display-list texture coordinates are normalized.
 
         // if (glIsList(sdl_opengl.displaylist))
         //   glDeleteLists(sdl_opengl.displaylist, 1);
@@ -887,10 +923,10 @@ Bitu OUTPUT_OPENGL_SetSize()
 
         glBegin(GL_QUADS);
 
-        glTexCoord2i(0, 0); glVertex2i((GLint)sdl.clip.x, (GLint)sdl.clip.y); // lower left
-        glTexCoord2i((GLint)adjTexWidth, 0); glVertex2i((GLint)sdl.clip.x + (GLint)sdl.clip.w, (GLint)sdl.clip.y); // lower right
-        glTexCoord2i((GLint)adjTexWidth, (GLint)adjTexHeight); glVertex2i((GLint)sdl.clip.x + (GLint)sdl.clip.w, (GLint)sdl.clip.y + (GLint)sdl.clip.h); // upper right
-        glTexCoord2i(0, (GLint)adjTexHeight); glVertex2i((GLint)sdl.clip.x, (GLint)sdl.clip.y + (GLint)sdl.clip.h); // upper left
+        glTexCoord2i(0, 0); glVertex2i(0, 0); // lower left
+        glTexCoord2f(float(adjTexWidth)/texsize, 0); glVertex2i(1, 0); // lower right
+        glTexCoord2f(float(adjTexWidth)/texsize, float(adjTexHeight)/texsize); glVertex2i(1, 1); // upper right
+        glTexCoord2f(0, float(adjTexHeight)/texsize); glVertex2i(0, 1); // upper left
 
         glEnd();
         glEndList();
@@ -1006,6 +1042,7 @@ void OUTPUT_OPENGL_EndUpdate(const uint16_t *changedLines)
     if (!(sdl.must_redraw_all && changedLines == NULL)) 
     {
         OPENGL_RestoreContext();
+        OpenGL_UpdateDrawableViewport();
 #if C_XBRZ
         if (sdl_xbrz.enable && sdl_xbrz.scale_on)
         {
@@ -1135,6 +1172,7 @@ void OUTPUT_OPENGL_EndUpdate(const uint16_t *changedLines)
             return;
 
         CheckManagement();
+        OpenGL_UpdateDrawableViewport();
         if (sdl_opengl.program_object) {
             glUniform1i(sdl_opengl.ruby.frame_count, sdl_opengl.actual_frame_count++);
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
