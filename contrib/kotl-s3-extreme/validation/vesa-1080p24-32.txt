@@ -1,0 +1,20 @@
+Kotl S3 Extreme VBE/2D integration test
+ID=4c544f4b ABI=00010000 VRAM=16777216
+mode 246: ax=004f attr=009b 1920x1080x32 pitch=7680
+set ax=004f engine=1920x1080x32 pitch=7680 base=0
+bottom-right fill error=0 pixel=00123456
+copy error=0 pixel=00123456
+offset=307200 expected=307200 fill=00123456
+mode 304: ax=004f attr=009b 1920x1080x24 pitch=5760
+set ax=004f engine=1920x1080x24 pitch=5760 base=0
+bottom-right fill error=0 pixel=00123456
+copy error=0 pixel=00123456
+offset=230400 expected=230400 fill=00123456
+mode 374: ax=004f attr=00db 2560x1600x32 pitch=10240
+set ax=004f engine=2560x1600x32 pitch=10240 base=0
+LFB-only mode: fill/copy commands accepted; no banked pixel readback
+mode 375: ax=004f attr=00db 2560x1600x24 pitch=7680
+set ax=004f engine=2560x1600x24 pitch=7680 base=0
+LFB-only mode: fill/copy commands accepted; no banked pixel readback
+fills=6 copies=4 failures=0
+PASS

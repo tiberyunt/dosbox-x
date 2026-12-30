@@ -1,0 +1,9 @@
+Kotl S3 Extreme Windows 3.11 GDI test
+1920x1080 bits=24 planes=1
+ID=4c544f4b engine=1920x1080x24 pitch=5760 base=264960
+solid fill=00563412 expected=00563412
+screen copy=00563412
+overlap stripe=000000ff
+accelerated fills delta=35 screen copies delta=2
+failures=0
+PASS
