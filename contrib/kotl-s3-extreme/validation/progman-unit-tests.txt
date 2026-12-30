@@ -1,0 +1,6 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.021s
+
+OK
+AUDIO.GRP: 16 shortcuts, estimated 69142 bytes at 32 bpp; split into 2 groups

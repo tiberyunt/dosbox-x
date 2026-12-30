@@ -10,9 +10,13 @@ described in BUILD.md. Windows 3.11 enhanced-mode tests passed at
 1920x1080 in 24-bit and 32-bit colour, including accelerated fills/copies
 and pixel readback. Other GDI operations use software.
 
-Known application caveat: Program Manager may show an icon-conversion
-memory warning with large existing groups at 32 bpp. Back up groups before
-changing display drivers. This experimental fork is not a certified driver.
+The installer splits oversized Program Manager groups before true-colour
+icon conversion, preserving shortcuts, icon data and item tags. Original
+files are backed up; newly generated groups are removed on rollback. A
+Windows 3.11 test loaded all 12 groups at 1080p32 without conversion warnings.
+Program Manager's per-group limit is documented in
+[KB82333](https://jeffpar.github.io/kbarchive/kb/082/Q82333/). This experimental
+fork is not a certified display driver.
 
 Imported DOSBox-X upstream revision: 468fb44ad41c7a7a93b1ecac0ca826d992a20eef.
 WINVBE upstream revision: aca0a2c602f393c73e80c328ceea1a1f67ceda41.

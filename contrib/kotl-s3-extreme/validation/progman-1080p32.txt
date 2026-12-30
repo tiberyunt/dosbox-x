@@ -1,0 +1,3 @@
+Program Manager conversion test: 1920x1080x32
+groups verified=12 conversion warning=0
+PASS

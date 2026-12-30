@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Install the Kotl driver into an existing Win3.1 directory, with rollback."""
-import argparse,datetime,json,shutil
+import argparse,datetime,json,shutil,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+from progman_groups import plan as plan_groups
 FILES=('KOTLS3.DRV','WINVBE.386','VDDVGA30.386','WVB30.3GR','WVBCOLOR.2GR')
 def child(parent,name):
  return next((p for p in parent.iterdir() if p.name.casefold()==name.casefold()),parent/name)
@@ -29,10 +31,12 @@ def install(root):
  root=root.resolve();win=child(root,'WINDOWS');system=child(win,'SYSTEM');ini=child(win,'SYSTEM.INI')
  if not ini.is_file():raise SystemExit('Windows SYSTEM.INI not found: '+str(ini))
  if not all((HERE/'driver'/f).is_file() for f in FILES):raise SystemExit('Incomplete driver package')
+ group_writes,group_report=plan_groups(root,32)
  backup=root/'KOTLBAK'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f');backup.mkdir(parents=True)
  targets=[ini]+[child(system,f) for f in FILES]
  # Program Manager can rewrite group icons when the display driver changes.
  targets += [p for p in win.iterdir() if p.suffix.casefold()=='.grp' or p.name.casefold()=='progman.ini']
+ targets += [p for p in group_writes if p not in targets]
  manifest=[]
  for i,p in enumerate(targets):
   existed=p.exists();saved=str(i)+'-'+p.name
@@ -47,9 +51,11 @@ def install(root):
  try:
   for f,p in zip(FILES,targets[1:]):shutil.copy2(HERE/'driver'/f,p)
   ini.write_bytes(text.replace('\r\n','\n').replace('\n','\r\n').encode('cp1252'))
+  for path,data in group_writes.items():path.write_bytes(data)
  except Exception:
   restore(backup);raise
  (HERE/'last-install.txt').write_text(str(backup)+'\n')
+ for line in group_report:print(line)
  print('Installed Kotl S3 Extreme at 1920x1080x32. Backup: '+str(backup))
  return backup
 def restore(backup):

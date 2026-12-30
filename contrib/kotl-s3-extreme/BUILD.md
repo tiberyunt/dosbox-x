@@ -81,3 +81,21 @@ screen and exits Windows; do not run it in a session with unsaved work.
 rollback validation checked byte-for-byte recovery of overwritten files and
 removal of files created by installation. Program Manager groups are also
 backed up for display-change icon conversion.
+
+## Program Manager group compatibility
+
+`progman_groups.py` validates PMCC group checksums and offsets, estimates
+converted icon storage, and splits only groups that exceed a 60,000-byte
+budget. The original files remain intact. Per-item working-directory, hotkey,
+and minimize tags follow their items, with corrected item indexes.
+
+Run `python3 tests/test_progman_groups.py` from this contribution directory
+for synthetic parser, splitting, idempotence and installer-rollback tests.
+`tests/grpcheck.c` is a Win16 integration probe for an isolated Windows copy.
+Its `C:\GRPCHECK.CFG` lists expected group names followed by `|` and their
+shortcut count; it verifies group windows load without conversion warnings,
+then exits Windows. It must not be used in a session with unsaved work.
+
+File format references:
+- https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/86334
+- https://legacyupdate.net/kb/article/66504/inf-group-file-format-for-windows-program-manager-version-3.0
